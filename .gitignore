@@ -6,8 +6,10 @@ coverage/
 *.tsbuildinfo
 .env
 .env.local
+.env.*
 .env*.local
 !.env.example
+!.env.*.example
 npm-debug.log*
 .DS_Store
 
@@ -15,3 +17,4 @@ npm-debug.log*
 test-results/
 playwright-report/
 .e2e-dist/
+.vercel/

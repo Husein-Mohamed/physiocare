@@ -1,7 +1,15 @@
 import type { NextConfig } from 'next';
 
-const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 const isDev = process.env.NODE_ENV !== 'production';
+// On Vercel the API is a separate deployment; building without its address would silently send
+// every /api request to localhost, so fail the build instead.
+if (process.env.VERCEL && !process.env.API_URL) {
+  throw new Error('Set the API_URL environment variable (the API deployment, e.g. https://physiocare-api.vercel.app) before building.');
+}
+if (process.env.VERCEL && !/^https:\/\//.test(process.env.API_URL ?? '')) {
+  throw new Error('API_URL must start with https:// on Vercel.');
+}
+const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/+$/, '');
 
 /**
  * Content Security Policy. Everything (scripts, styles, fonts, API calls) comes from this origin.

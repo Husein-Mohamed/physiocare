@@ -115,7 +115,9 @@ You need MongoDB Community Server installed (or `MONGOD_PATH` set); it does not 
 
 ## Production notes
 
-- Set `NODE_ENV=production`, use strong unique JWT secrets, and serve over HTTPS. Cookies are `Secure` in production. In production the API refuses to start with the example secrets, with the same value for both secrets, or with a non-https `CORS_ORIGINS` (localhost excepted).
+**Deploying to Vercel:** follow [DEPLOY.md](DEPLOY.md) step by step. It covers the database, both projects and their settings.
+
+- Set `NODE_ENV=production` (automatic on Vercel), use strong unique JWT secrets, and serve over HTTPS. Cookies are `Secure` in production. In production the API refuses to start with the example secrets, with the same value for both secrets, or with a non-https `CORS_ORIGINS` (localhost excepted).
 - The web app sends a Content-Security-Policy (same-origin scripts, styles, fonts and API calls; no framing), HSTS, and the usual hardening headers.
 - Never commit `apps/api/.env` or `apps/web/.env.local`; both are git-ignored. If a real database password or secret has ever been shared or committed, rotate it.
 - Set `CORS_ORIGINS` to the web origin and `API_URL` (web) to the API's internal address.

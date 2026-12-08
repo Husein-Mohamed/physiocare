@@ -22,7 +22,9 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db:push": "prisma db push",
     "db:seed": "node --experimental-strip-types --no-warnings --env-file=.env prisma/seed.ts",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "vercel-build": "npm run build --prefix ../../packages/shared && prisma generate && nest build",
+    "db:setup:prod": "node --experimental-strip-types --no-warnings --env-file=.env.production prisma/setup-production.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

@@ -83,6 +83,14 @@ describe('validateEnv in production', () => {
     expect(() => validateEnv({ ...base, CORS_ORIGINS: '*' })).toThrow(/https/);
   });
 
+  it('always runs in production mode on Vercel', () => {
+    const { NODE_ENV: _, ...noMode } = base;
+    expect(validateEnv({ ...noMode, VERCEL: '1' }).NODE_ENV).toBe('production');
+    // ...so the production checks apply there even when NODE_ENV is unset.
+    expect(() => validateEnv({ ...noMode, VERCEL: '1', CORS_ORIGINS: 'http://clinic.example' })).toThrow(/https/);
+    expect(() => validateEnv({ ...base, VERCEL: '1', NODE_ENV: 'development' })).toThrow(/must be production on Vercel/);
+  });
+
   it('still allows localhost for testing a production build', () => {
     expect(() => validateEnv({ ...base, CORS_ORIGINS: 'http://localhost:3000' })).not.toThrow();
   });

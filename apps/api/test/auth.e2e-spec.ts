@@ -58,6 +58,8 @@ describe('sign in', () => {
     const a = agent(app, '10.99.0.1');
     for (let i = 0; i < 10; i++) await a.post('/api/auth/login').send({ email: USERS.admin, password: 'wrong-password-1' }).expect(401);
     await a.post('/api/auth/login').send({ email: USERS.admin, password: PASSWORD }).expect(429);
+    // Other people behind the same address (a shared proxy or office network) can still sign in.
+    await a.post('/api/auth/login').send({ email: USERS.frontdesk, password: PASSWORD }).expect(200);
     // Another address is unaffected.
     await agent(app).post('/api/auth/login').send({ email: USERS.admin, password: PASSWORD }).expect(200);
   });

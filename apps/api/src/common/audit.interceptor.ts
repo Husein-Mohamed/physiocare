@@ -1,13 +1,16 @@
 import { CallHandler, ExecutionContext, HttpException, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
-import { Observable, tap } from 'rxjs';
+import { catchError, from, mergeMap, Observable, throwError } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isAuditRead } from './auth.js';
 
 /**
  * Records who did what and when for every write (and for reads marked @AuditRead).
  * Request bodies are never stored: they contain patient health information.
+ *
+ * The entry is saved before the response goes out. On serverless hosts a function can be paused as
+ * soon as it responds, so a write left running in the background could be lost.
  */
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
@@ -24,14 +27,14 @@ export class AuditInterceptor implements NestInterceptor {
     const isWrite = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
     if (!isWrite && !isAuditRead(this.reflector, ctx)) return next.handle();
 
-    const write = (statusCode: number, result?: unknown) => {
+    const write = (statusCode: number, result?: unknown): Promise<unknown> => {
       const route: string = (req.route?.path as string | undefined) ?? req.path;
       const entity = route.replace(/^\/?api\//, '').split('/')[0] || 'unknown';
       const resultObj = result as { id?: unknown; user?: { id?: string; name?: string } } | undefined;
       const entityId = (req.params?.id as string | undefined) ?? (typeof resultObj?.id === 'string' ? resultObj.id : null);
       const user = req.user ?? (resultObj?.user?.id ? { id: resultObj.user.id, name: resultObj.user.name } : undefined);
 
-      this.prisma.auditLog
+      return this.prisma.auditLog
         .create({
           data: {
             userId: user?.id ?? null,
@@ -48,10 +51,8 @@ export class AuditInterceptor implements NestInterceptor {
     };
 
     return next.handle().pipe(
-      tap({
-        next: (result) => write(ctx.switchToHttp().getResponse<Response>().statusCode, result),
-        error: (err: unknown) => write(err instanceof HttpException ? err.getStatus() : 500),
-      }),
+      mergeMap((result) => from(write(ctx.switchToHttp().getResponse<Response>().statusCode, result).then(() => result))),
+      catchError((err: unknown) => from(write(err instanceof HttpException ? err.getStatus() : 500)).pipe(mergeMap(() => throwError(() => err)))),
     );
   }
 }

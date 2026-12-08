@@ -40,6 +40,14 @@ export const envSchema = z
 export type Env = z.infer<typeof envSchema>;
 
 export function validateEnv(raw: Record<string, unknown>): Env {
+  // On Vercel (which sets VERCEL=1) the API always runs in production mode: secure cookies and the
+  // production checks above. Don't rely on NODE_ENV being set there; refuse any other mode.
+  if (raw.VERCEL) {
+    if (raw.NODE_ENV && raw.NODE_ENV !== 'production') {
+      throw new Error(`Invalid environment configuration:\n  - NODE_ENV: must be production on Vercel (got ${JSON.stringify(raw.NODE_ENV)})`);
+    }
+    raw = { ...raw, NODE_ENV: 'production' };
+  }
   const result = envSchema.safeParse(raw);
   if (!result.success) {
     const issues = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
