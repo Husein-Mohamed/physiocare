@@ -1,0 +1,448 @@
+// PhysioCare data model.
+// MongoDB is supported by Prisma ORM 6.x (not yet by 7.x) — keep `prisma` and `@prisma/client` pinned to 6.19.x.
+// Enum values mirror packages/shared/src/enums.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  THERAPIST
+  RECEPTIONIST
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  OTHER
+  UNDISCLOSED
+}
+
+enum PatientStatus {
+  ACTIVE
+  INACTIVE
+  DISCHARGED
+}
+
+enum AppointmentType {
+  INITIAL_ASSESSMENT
+  FOLLOW_UP
+  REASSESSMENT
+  TELEHEALTH
+  DISCHARGE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum BodyRegion {
+  NECK
+  SHOULDER
+  ELBOW
+  WRIST_HAND
+  UPPER_BACK
+  LOWER_BACK
+  HIP
+  KNEE
+  ANKLE_FOOT
+  GENERAL
+}
+
+enum PlanStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ACHIEVED
+  NOT_ACHIEVED
+}
+
+enum ExerciseCategory {
+  STRENGTH
+  MOBILITY
+  STRETCHING
+  BALANCE
+  CARDIO
+  FUNCTIONAL
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  INSURANCE
+  OTHER
+}
+
+// ─── Embedded (composite) types ────────────────────────────────────────────
+
+type Address {
+  line1      String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String?
+}
+
+type EmergencyContact {
+  name         String?
+  relationship String?
+  phone        String?
+}
+
+type Insurance {
+  provider     String?
+  policyNumber String?
+  groupNumber  String?
+  notes        String?
+}
+
+type Goal {
+  description String
+  targetDate  DateTime?
+  status      GoalStatus @default(NOT_STARTED)
+}
+
+type Measurement {
+  name  String
+  value Float
+  unit  String @default("")
+}
+
+type ProgramItem {
+  exerciseId  String  @db.ObjectId
+  /// Snapshot of the exercise name when prescribed, so history survives library edits.
+  name        String
+  sets        Int?
+  reps        Int?
+  holdSeconds Int?
+  frequency   String?
+  notes       String?
+}
+
+type InvoiceItem {
+  description   String
+  quantity      Int
+  unitPrice     Float
+  amount        Float
+  appointmentId String? @db.ObjectId
+}
+
+type Payment {
+  id           String        @db.ObjectId
+  amount       Float
+  method       PaymentMethod
+  reference    String?
+  paidAt       DateTime
+  recordedById String        @db.ObjectId
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────
+
+model User {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role
+  phone        String?
+  specialty    String?
+  color        String    @default("#0d9488")
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions     Session[]
+  patients     Patient[]         @relation("PrimaryTherapist")
+  appointments Appointment[]
+  plans        TreatmentPlan[]
+  notes        ClinicalNote[]
+  programs     ExerciseProgram[]
+
+  @@map("users")
+}
+
+/// Refresh-token session. The raw token is never stored, only its SHA-256 hash.
+model Session {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String    @db.ObjectId
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Patient {
+  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  /// Human-friendly medical record number, e.g. PT-000123.
+  mrn                String            @unique
+  firstName          String
+  lastName           String
+  dateOfBirth        DateTime
+  gender             Gender
+  phone              String
+  email              String?
+  occupation         String?
+  address            Address?
+  emergencyContact   EmergencyContact?
+  insurance          Insurance?
+  referralSource     String?
+  referringPhysician String?
+  primaryTherapistId String?           @db.ObjectId
+  primaryTherapist   User?             @relation("PrimaryTherapist", fields: [primaryTherapistId], references: [id], onDelete: SetNull)
+  medicalHistory     String?
+  medications        String?
+  allergies          String[]
+  notes              String?
+  tags               String[]
+  status             PatientStatus     @default(ACTIVE)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  appointments Appointment[]
+  plans        TreatmentPlan[]
+  notesList    ClinicalNote[]
+  programs     ExerciseProgram[]
+  invoices     Invoice[]
+
+  @@index([lastName, firstName])
+  @@index([status])
+  @@index([primaryTherapistId])
+  @@map("patients")
+}
+
+model Appointment {
+  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  patientId          String            @db.ObjectId
+  patient            Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  therapistId        String            @db.ObjectId
+  therapist          User              @relation(fields: [therapistId], references: [id], onDelete: Restrict)
+  startsAt           DateTime
+  endsAt             DateTime
+  type               AppointmentType
+  status             AppointmentStatus @default(SCHEDULED)
+  room               String?
+  notes              String?
+  cancellationReason String?
+  checkedInAt        DateTime?
+  completedAt        DateTime?
+  createdById        String            @db.ObjectId
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  clinicalNotes ClinicalNote[]
+
+  @@index([therapistId, startsAt])
+  @@index([patientId, startsAt])
+  @@index([startsAt])
+  @@map("appointments")
+}
+
+model TreatmentPlan {
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
+  patientId       String     @db.ObjectId
+  patient         Patient    @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  therapistId     String     @db.ObjectId
+  therapist       User       @relation(fields: [therapistId], references: [id], onDelete: Restrict)
+  diagnosis       String
+  icd10Code       String?
+  bodyRegion      BodyRegion
+  startDate       DateTime
+  endDate         DateTime?
+  plannedSessions Int
+  frequency       String
+  goals           Goal[]
+  precautions     String?
+  status          PlanStatus @default(ACTIVE)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  notes    ClinicalNote[]
+  programs ExerciseProgram[]
+
+  @@index([patientId, status])
+  @@map("treatment_plans")
+}
+
+/// SOAP note. Immutable once signed.
+model ClinicalNote {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  patientId     String         @db.ObjectId
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  therapistId   String         @db.ObjectId
+  therapist     User           @relation(fields: [therapistId], references: [id], onDelete: Restrict)
+  appointmentId String?        @db.ObjectId
+  appointment   Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  planId        String?        @db.ObjectId
+  treatmentPlan TreatmentPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  sessionDate   DateTime
+  subjective    String         @default("")
+  objective     String         @default("")
+  assessment    String         @default("")
+  plan          String         @default("")
+  painLevel     Int?
+  interventions String[]
+  measurements  Measurement[]
+  signedAt      DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([patientId, sessionDate])
+  @@index([therapistId, signedAt])
+  @@index([appointmentId])
+  @@map("clinical_notes")
+}
+
+model Exercise {
+  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
+  name               String           @unique
+  description        String?
+  instructions       String
+  bodyRegion         BodyRegion
+  category           ExerciseCategory
+  difficulty         Difficulty
+  videoUrl           String?
+  defaultSets        Int?
+  defaultReps        Int?
+  defaultHoldSeconds Int?
+  archived           Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([bodyRegion, category])
+  @@map("exercises")
+}
+
+/// Home exercise programme (HEP) prescribed to a patient.
+model ExerciseProgram {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  patientId     String         @db.ObjectId
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  planId        String?        @db.ObjectId
+  treatmentPlan TreatmentPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  title         String
+  instructions  String?
+  items         ProgramItem[]
+  active        Boolean        @default(true)
+  createdById   String         @db.ObjectId
+  createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([patientId, active])
+  @@map("exercise_programs")
+}
+
+model Invoice {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  /// e.g. INV-2026-00042
+  number      String        @unique
+  patientId   String        @db.ObjectId
+  patient     Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  issueDate   DateTime
+  dueDate     DateTime
+  items       InvoiceItem[]
+  subtotal    Float
+  discount    Float         @default(0)
+  taxRate     Float         @default(0)
+  tax         Float         @default(0)
+  total       Float
+  amountPaid  Float         @default(0)
+  payments    Payment[]
+  status      InvoiceStatus @default(ISSUED)
+  notes       String?
+  voidReason  String?
+  createdById String        @db.ObjectId
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([patientId])
+  @@index([status, dueDate])
+  @@map("invoices")
+}
+
+/// Atomic sequences for MRNs and invoice numbers.
+model Counter {
+  id  String @id @map("_id")
+  seq Int    @default(0)
+
+  @@map("counters")
+}
+
+/// Append-only record of every write made through the API.
+model AuditLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String?  @db.ObjectId
+  userName   String?
+  action     String
+  entity     String
+  entityId   String?
+  statusCode Int
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+/// Clinic-wide settings. A single document with id "clinic".
+model ClinicSettings {
+  id                 String   @id @map("_id")
+  name               String
+  phone              String?
+  email              String?
+  address            String?
+  taxId              String?
+  currency           String   @default("USD")
+  sessionFee         Float    @default(85)
+  taxRate            Float    @default(0)
+  paymentTermsDays   Int      @default(14)
+  defaultDurationMin Int      @default(45)
+  invoiceFooter      String?
+  updatedAt          DateTime @updatedAt
+
+  @@map("clinic_settings")
+}

@@ -1,0 +1,279 @@
+@import 'tailwindcss';
+
+/* Theme is driven by [data-theme] on <html>, set before paint by the inline script in layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  /* Surfaces: cool slate neutrals with a hint of the brand blue. */
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --surface-2: #f3f5f9;
+  --surface-3: #e6eaf2;
+  --border: #e3e7ef;
+  --border-strong: #cbd2df;
+  /* Ink */
+  --fg: #0f1729;
+  --fg-2: #344054;
+  --muted: #637087;
+  /* Brand: royal blue. White text on it passes AA; --primary-ink is the shade used for text and links. */
+  --primary: #3454d1;
+  --primary-hi: #4a69e6; /* top of the button gradient */
+  --primary-hover: #2a45b4;
+  --primary-fg: #ffffff;
+  --primary-ink: #2f4cc4;
+  --primary-soft: #e9edfc;
+  --primary-soft-fg: #2a41a6;
+  --ring: #3454d133;
+  /* Sidebar: deep navy in both themes. */
+  --nav-bg: #111729;
+  --nav-fg: #e1e6f0;
+  --nav-muted: #8790a6;
+  --nav-hover: rgb(255 255 255 / 0.05);
+  --nav-active: rgb(255 255 255 / 0.08);
+  --nav-accent: #7d95ff;
+  --nav-border: rgb(255 255 255 / 0.07);
+  /* Semantic */
+  --success: #15803d;
+  --success-soft: #e4f5e9;
+  --warning: #b45309;
+  --warning-soft: #fdf0de;
+  --danger: #c2272d;
+  --danger-hi: #dc3a40;
+  --danger-soft: #fdeaea;
+  --info: #1d63c9;
+  --info-soft: #e6effc;
+  /* Chart chrome: the series colour is the brand blue (>= 3:1 on the surface). */
+  --chart-series: #3454d1;
+  --chart-grid: #e6eaf2;
+  --chart-axis: #c3cad8;
+  /* Elevation: soft, layered, tinted with the ink colour rather than pure black. */
+  --shadow-xs: 0 1px 2px rgb(15 23 41 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(15 23 41 / 0.04), 0 2px 6px -1px rgb(15 23 41 / 0.06);
+  --shadow-md: 0 2px 4px -1px rgb(15 23 41 / 0.05), 0 8px 24px -6px rgb(15 23 41 / 0.12);
+  --shadow-lg: 0 24px 48px -12px rgb(15 23 41 / 0.28);
+  --shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(52 84 209 / 0.3), 0 4px 12px -4px rgb(52 84 209 / 0.5);
+  --shadow-danger: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(194 39 45 / 0.3), 0 4px 12px -4px rgb(194 39 45 / 0.5);
+  --page-glow: radial-gradient(1100px 420px at 75% -120px, rgb(52 84 209 / 0.06), transparent 70%);
+}
+
+/* Dark: deep navy surfaces, cards a step lighter than the page, hairline borders. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1322;
+  --surface: #151b2d;
+  --surface-2: #1a2135;
+  --surface-3: #232b42;
+  --border: #232b41;
+  --border-strong: #2f3954;
+  --fg: #eef1f7;
+  --fg-2: #c3cad8;
+  --muted: #8d97ad;
+  --primary: #3d5ce0;
+  --primary-hi: #5371f0;
+  --primary-hover: #4a68ec;
+  --primary-fg: #ffffff;
+  --primary-ink: #8ea3ff;
+  --primary-soft: #1c2650;
+  --primary-soft-fg: #a9b9ff;
+  --ring: #5b78f550;
+  --nav-bg: #111729;
+  --nav-fg: #dfe4ee;
+  --nav-muted: #7f89a1;
+  --nav-hover: rgb(255 255 255 / 0.04);
+  --nav-active: rgb(255 255 255 / 0.07);
+  --nav-accent: #7d95ff;
+  --nav-border: rgb(255 255 255 / 0.06);
+  --success: #4ccb72;
+  --success-soft: #12291b;
+  --warning: #f0a849;
+  --warning-soft: #31230f;
+  --danger: #f2696d;
+  --danger-hi: #f7878a;
+  --danger-soft: #381619;
+  --info: #6aa5f5;
+  --info-soft: #13233a;
+  --chart-series: #6d89ff;
+  --chart-grid: #232b42;
+  --chart-axis: #39445f;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 4px 14px -4px rgb(61 92 224 / 0.55);
+  --shadow-danger: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 4px 14px -4px rgb(242 105 109 / 0.4);
+  --page-glow: linear-gradient(transparent, transparent);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hi: var(--primary-hi);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-fg: var(--primary-soft-fg);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-hi: var(--danger-hi);
+  --color-danger-soft: var(--danger-soft);
+  --color-nav: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active: var(--nav-active);
+  --color-nav-accent: var(--nav-accent);
+  --color-nav-border: var(--nav-border);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-primary: var(--shadow-primary);
+  --shadow-danger: var(--shadow-danger);
+  --animate-in: fade-in 160ms ease-out;
+  --animate-pop: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@layer base {
+  /*
+   * Everything is sized in rem, so the root size scales the whole UI (text, spacing, icons)
+   * together. A percentage keeps the user's browser text-size setting in charge, and larger
+   * screens get a slightly larger UI instead of tiny text floating in empty space.
+   */
+  html {
+    background: var(--page-glow), var(--bg);
+    background-attachment: fixed;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    font-size: 100%; /* 16px on phones and small tablets */
+  }
+  @media (min-width: 1024px) {
+    html {
+      font-size: 106.25%; /* 17px */
+    }
+  }
+  @media (min-width: 1440px) {
+    html {
+      font-size: 112.5%; /* 18px */
+    }
+  }
+  @media (min-width: 1800px) {
+    html {
+      font-size: 125%; /* 20px on full-HD and larger */
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: normal;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  /* Headings read best slightly tighter in Inter; utilities such as tracking-tight still win. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.011em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-soft-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  [data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator,
+  [data-theme='dark'] input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print: patient handouts and invoices print cleanly without app chrome. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  /* Print a single element (e.g. an exercise handout): body.printing + .print-target */
+  body.printing * {
+    visibility: hidden;
+  }
+  body.printing .print-target,
+  body.printing .print-target * {
+    visibility: visible;
+  }
+  body.printing .print-target {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+}

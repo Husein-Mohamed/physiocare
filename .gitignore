@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.mongo-data/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env*.local
+!.env.example
+npm-debug.log*
+.DS_Store
+
+# browser tests
+test-results/
+playwright-report/
+.e2e-dist/
