@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "nest build",
+    "build": "prisma generate && nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "dev": "nest start --watch",
@@ -23,7 +23,7 @@
     "db:push": "prisma db push",
     "db:seed": "node --experimental-strip-types --no-warnings --env-file=.env prisma/seed.ts",
     "prisma:generate": "prisma generate",
-    "vercel-build": "npm run build --prefix ../../packages/shared && prisma generate && nest build",
+    "vercel-build": "npm run build --prefix ../../packages/shared && npm run build",
     "db:setup:prod": "node --experimental-strip-types --no-warnings --env-file=.env.production prisma/setup-production.ts"
   },
   "dependencies": {
