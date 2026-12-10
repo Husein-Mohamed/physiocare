@@ -27,6 +27,7 @@ import { AppointmentActions } from '@/components/app/appointment-actions';
 import { AppointmentDialog } from '@/components/app/appointment-dialog';
 import { WeekLoadChart } from '@/components/app/charts';
 import { useSession } from '@/components/app/session';
+import { CountUp } from '@/components/ui/count-up';
 import { appointmentAccent, AppointmentStatusBadge } from '@/components/app/status';
 import { Button } from '@/components/ui/button';
 import { ErrorState, PageSkeleton } from '@/components/ui/feedback';
@@ -69,11 +70,11 @@ function Dashboard({ data }: { data: DashboardSummary }) {
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <>
+    <div className="stagger">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium text-primary-soft-fg">{format(now, 'EEEE, d MMMM yyyy')}</p>
-          <h1 className="mt-1 text-[1.625rem] leading-tight font-bold tracking-tight">
+          <h1 className="title-fx mt-1 text-[2rem] leading-tight font-bold tracking-tight">
             {greeting}, {user.name.split(' ')[0]}
           </h1>
           <p className="mt-1 text-[0.9375rem] text-muted">{daySummary(data, inSession.length, upcoming[0], isTherapist)}</p>
@@ -101,7 +102,9 @@ function Dashboard({ data }: { data: DashboardSummary }) {
         <Kpi
           icon={Users}
           label="Active patients"
-          value={data.patients.active}
+          value={<CountUp value={data.patients.active} />}
+          valueText={String(data.patients.active)}
+          accent="blue"
           context="New this month"
           meter={{
             label: 'New patients this month',
@@ -114,7 +117,11 @@ function Dashboard({ data }: { data: DashboardSummary }) {
         <Kpi
           icon={UserX}
           label="No-show rate"
-          value={data.month.noShowRate === null ? '—' : `${Math.round(data.month.noShowRate * 100)}%`}
+          value={
+            data.month.noShowRate === null ? '—' : <CountUp value={Math.round(data.month.noShowRate * 100)} format={(n) => `${Math.round(n)}%`} />
+          }
+          valueText={data.month.noShowRate === null ? 'not available' : `${Math.round(data.month.noShowRate * 100)}%`}
+          accent="rose"
           context="Missed this month"
           tone={data.month.noShowRate !== null && data.month.noShowRate > 0.1 ? 'warning' : undefined}
           meter={{
@@ -129,7 +136,9 @@ function Dashboard({ data }: { data: DashboardSummary }) {
             <Kpi
               icon={Wallet}
               label="Outstanding"
-              value={money(data.billing.outstanding)}
+              value={<CountUp value={data.billing.outstanding} format={money} />}
+              valueText={money(data.billing.outstanding)}
+              accent="amber"
               context={data.billing.overdueCount ? `${data.billing.overdueCount} overdue` : 'Nothing overdue'}
               tone={data.billing.overdueCount ? 'warning' : undefined}
               meter={{
@@ -143,7 +152,9 @@ function Dashboard({ data }: { data: DashboardSummary }) {
             <Kpi
               icon={Coins}
               label="Collected"
-              value={money(data.billing.collectedThisMonth)}
+              value={<CountUp value={data.billing.collectedThisMonth} format={money} />}
+              valueText={money(data.billing.collectedThisMonth)}
+              accent="emerald"
               context={`Since 1 ${format(now, 'MMM')}`}
               meter={{
                 label: 'Collected share of this month’s billing',
@@ -159,7 +170,9 @@ function Dashboard({ data }: { data: DashboardSummary }) {
             <Kpi
               icon={ClipboardList}
               label="Notes to sign"
-              value={data.unsignedNotes}
+              value={<CountUp value={data.unsignedNotes} />}
+              valueText={String(data.unsignedNotes)}
+              accent="amber"
               context={data.unsignedNotes ? 'Sign within 24 h of the visit' : 'All signed'}
               tone={data.unsignedNotes ? 'warning' : undefined}
               href="/notes"
@@ -167,7 +180,9 @@ function Dashboard({ data }: { data: DashboardSummary }) {
             <Kpi
               icon={CalendarCheck}
               label="Visits this month"
-              value={data.month.completed}
+              value={<CountUp value={data.month.completed} />}
+              valueText={String(data.month.completed)}
+              accent="emerald"
               context={`${plural(data.month.cancelled, 'cancellation')}`}
               meter={{
                 label: 'Completed share of booked visits',
@@ -232,7 +247,7 @@ function Dashboard({ data }: { data: DashboardSummary }) {
       </div>
 
       <AppointmentDialog open={booking} onOpenChange={setBooking} />
-    </>
+    </div>
   );
 }
 
@@ -421,23 +436,21 @@ function DayProgress({ appts }: { appts: Appt[] }) {
         <Eyebrow>Today&rsquo;s progress</Eyebrow>
         <span className="text-sm font-medium text-fg-2 tabular">{pct}%</span>
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight tabular">
-        {completed}
-        <span className="text-lg font-medium text-muted"> / {plural(total, 'visit')}</span>
-      </p>
       <div
-        className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-surface-3"
+        className="relative mx-auto mt-3 size-36"
         role="img"
         aria-label={`${completed} completed, ${inSession} in session, ${toCome} still to come`}
       >
-        {rows
-          .slice(0, 2)
-          .map(
-            (r) =>
-              r.value > 0 && (
-                <span key={r.label} className="h-full" style={{ width: `${(r.value / total) * 100}%`, backgroundColor: r.color }} />
-              ),
-          )}
+        <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" strokeWidth="11" className="stroke-border-strong/70" />
+          {/* Completed, then the visits in session continuing from where it ends. */}
+          <RingArc length={total ? (completed / total) * 100 : 0} offset={0} color="var(--success)" />
+          <RingArc length={total ? (inSession / total) * 100 : 0} offset={total ? (completed / total) * 100 : 0} color="var(--warning)" />
+        </svg>
+        <p className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="title-fx text-4xl leading-none font-bold tracking-tight tabular">{completed}</span>
+          <span className="mt-1.5 text-[0.8125rem] font-medium text-muted">of {plural(total, 'visit')}</span>
+        </p>
       </div>
       <dl className="mt-4 space-y-2 text-sm">
         {rows.map((r) => (
@@ -459,6 +472,25 @@ function DayProgress({ appts }: { appts: Appt[] }) {
   );
 }
 
+function RingArc({ length, offset, color }: { length: number; offset: number; color: string }) {
+  if (!length) return null;
+  return (
+    <circle
+      cx="60"
+      cy="60"
+      r="52"
+      fill="none"
+      strokeWidth="11"
+      strokeLinecap="round"
+      pathLength={100}
+      stroke={color}
+      strokeDasharray={`${length} 100`}
+      strokeDashoffset={-offset}
+      style={{ animation: 'ring-draw 900ms 250ms cubic-bezier(0.16, 1, 0.3, 1) backwards' }}
+    />
+  );
+}
+
 /* ── KPI tile ─────────────────────────────────────────────────────────── */
 
 type MeterTone = 'primary' | 'success' | 'warning' | 'danger';
@@ -469,6 +501,14 @@ const METER_FILL: Record<MeterTone, string> = {
   danger: 'bg-danger',
 };
 
+/** Each tile has its own colour: the icon chip, a corner glow and the hover border. */
+const ACCENTS = {
+  blue: { chip: 'from-sky-500 to-indigo-600 shadow-indigo-500/50', glow: 'bg-indigo-500', border: 'hover:border-indigo-400/60' },
+  rose: { chip: 'from-pink-500 to-rose-600 shadow-rose-500/50', glow: 'bg-rose-500', border: 'hover:border-rose-400/60' },
+  amber: { chip: 'from-amber-400 to-orange-600 shadow-orange-500/50', glow: 'bg-amber-500', border: 'hover:border-amber-400/60' },
+  emerald: { chip: 'from-emerald-400 to-teal-600 shadow-emerald-500/50', glow: 'bg-emerald-500', border: 'hover:border-emerald-400/60' },
+};
+
 /** Share of a whole, as 0–100 for a progress bar. 0 when there is nothing to measure. */
 const pctOf = (part: number, whole: number) => (whole > 0 ? Math.round(Math.min(1, Math.max(0, part / whole)) * 100) : 0);
 
@@ -476,6 +516,8 @@ function Kpi({
   icon: Icon,
   label,
   value,
+  valueText,
+  accent,
   context,
   tone,
   href,
@@ -484,6 +526,9 @@ function Kpi({
   icon: LucideIcon;
   label: string;
   value: React.ReactNode;
+  /** The value as plain text, for the link's accessible name. */
+  valueText: string;
+  accent: keyof typeof ACCENTS;
   context: string;
   tone?: 'warning';
   href?: string;
@@ -491,13 +536,22 @@ function Kpi({
   meter?: { label: string; value: string; pct: number; tone: MeterTone };
 }) {
   const body = (
-    <Card className={cn('group relative flex h-full flex-col p-5 transition-colors', href && 'hover:border-border-strong')}>
+    <Card
+      className={cn(
+        'group relative flex h-full flex-col overflow-hidden p-5 transition duration-200 hover:-translate-y-1 hover:shadow-md',
+        ACCENTS[accent].border,
+      )}
+    >
+      <span
+        className={cn(
+          'pointer-events-none absolute -top-12 -right-10 size-32 rounded-full opacity-20 blur-2xl transition-opacity group-hover:opacity-40',
+          ACCENTS[accent].glow,
+        )}
+        aria-hidden="true"
+      />
       <div className="flex items-start gap-4">
         <span
-          className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full border',
-            tone === 'warning' ? 'border-warning/30 bg-warning-soft text-warning' : 'border-border bg-surface-2 text-fg-2',
-          )}
+          className={cn('grid size-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br text-white shadow-lg', ACCENTS[accent].chip)}
         >
           <Icon className="size-4.5" aria-hidden="true" />
         </span>
@@ -521,15 +575,15 @@ function Kpi({
             </span>
           )}
         </div>
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-surface-3" role="presentation">
-          {meter && <div className={cn('h-full rounded-full', METER_FILL[meter.tone])} style={{ width: `${meter.pct}%` }} />}
+        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="presentation">
+          {meter && <div className={cn('h-full origin-left animate-grow rounded-full', METER_FILL[meter.tone])} style={{ width: `${meter.pct}%` }} />}
         </div>
         {meter && <span className="sr-only">{`${meter.label}: ${meter.pct}%`}</span>}
       </div>
     </Card>
   );
   return href ? (
-    <Link href={href} className="block h-full rounded-2xl" aria-label={`${label}: ${value}. ${context}`}>
+    <Link href={href} className="block h-full rounded-2xl" aria-label={`${label}: ${valueText}. ${context}`}>
       {body}
     </Link>
   ) : (

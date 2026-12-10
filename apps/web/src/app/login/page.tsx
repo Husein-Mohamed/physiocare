@@ -20,13 +20,13 @@ const preview = [
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-dvh grid-cols-1 bg-bg lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       {/* Sign-in column */}
       <main className="flex flex-col px-6 py-8 sm:px-12">
         <Logo />
         <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-[25rem]">
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">Sign in to PhysioCare</h1>
+          <div className="w-full max-w-[25rem] animate-rise">
+            <h1 className="title-fx text-[2rem] leading-tight font-bold tracking-tight">Sign in to PhysioCare</h1>
             <p className="mt-2 text-[0.9375rem] text-muted">Welcome back. Sign in with your clinic account.</p>
             <div className="mt-8">
               <Suspense>
@@ -40,16 +40,13 @@ export default function LoginPage() {
 
       {/* Product panel */}
       <aside
-        className="relative hidden overflow-hidden bg-[#072724] text-white lg:flex lg:flex-col lg:justify-center lg:p-12 xl:p-16"
+        className="relative hidden overflow-hidden bg-[#0d0b26] text-white lg:flex lg:flex-col lg:justify-center lg:p-12 xl:p-16"
         aria-hidden="true"
       >
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(800px 520px at 85% 0%, rgb(83 113 240 / 0.35), transparent 60%), radial-gradient(700px 480px at 0% 100%, rgb(52 84 209 / 0.4), transparent 60%)',
-          }}
-        />
+        {/* Slowly drifting colour. */}
+        <div className="pointer-events-none absolute -top-32 -right-24 size-[34rem] animate-drift rounded-full bg-violet-600/50 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-28 size-[32rem] animate-drift rounded-full bg-blue-600/45 blur-3xl [animation-delay:-9s]" />
+        <div className="pointer-events-none absolute top-1/2 right-1/4 size-72 animate-drift rounded-full bg-fuchsia-500/25 blur-3xl [animation-delay:-4s]" />
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{
@@ -59,7 +56,7 @@ export default function LoginPage() {
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-[33.75rem]">
+        <div className="stagger relative mx-auto w-full max-w-[33.75rem]">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-100 ring-1 ring-white/15">
             <span className="size-1.5 rounded-full bg-blue-300" /> Built for physiotherapy clinics
           </p>
@@ -72,7 +69,7 @@ export default function LoginPage() {
 
           {/* App preview */}
           <div className="relative mt-10">
-            <div className="rounded-2xl bg-white/[0.07] p-5 shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
+            <div className="rounded-2xl bg-white/[0.08] p-5 shadow-2xl shadow-violet-950/60 ring-1 ring-white/15 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[0.6875rem] font-semibold tracking-wider text-blue-100/70 uppercase">Today</p>
@@ -99,7 +96,7 @@ export default function LoginPage() {
             </div>
 
             {/* Floating pain-trend chip */}
-            <div className="absolute -right-4 -bottom-11 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 text-[#0f1a20] shadow-xl xl:-right-8">
+            <div className="absolute -right-4 -bottom-11 flex animate-float items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 text-[#0f1a20] shadow-xl xl:-right-8">
               <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
                 <path d="M2 6 C 14 8, 18 12, 26 14 S 42 22, 62 23" stroke="#3454d1" strokeWidth="2" strokeLinecap="round" />
                 <circle cx="62" cy="23" r="3" fill="#3454d1" stroke="#fff" strokeWidth="1.5" />

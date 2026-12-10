@@ -14,7 +14,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         // Gradient body, inner top highlight and a tinted drop shadow give the main action real depth.
-        primary: 'bg-linear-to-b from-primary-hi to-primary text-primary-fg shadow-primary hover:brightness-[1.07] active:brightness-95',
+        primary: 'accent-fill bg-primary text-primary-fg shadow-primary hover:-translate-y-px hover:brightness-110 active:brightness-95',
         secondary:
           'border border-border-strong/70 bg-surface text-fg shadow-xs hover:border-border-strong hover:bg-surface-2 active:bg-surface-3',
         ghost: 'text-fg-2 hover:bg-surface-2 hover:text-fg active:bg-surface-3',

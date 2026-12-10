@@ -11,7 +11,7 @@ import { Input } from './form';
 /* ── Card ─────────────────────────────────────────────────────────────── */
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl border border-border/80 bg-surface shadow-sm', className)} {...props} />;
+  return <div className={cn('card-fx rounded-2xl border border-border/80 bg-surface shadow-sm', className)} {...props} />;
 }
 
 export function CardHeader({
@@ -84,7 +84,10 @@ export function Avatar({ name, color, size = 'md' }: { name: string; color?: str
   return (
     <span
       className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold text-white shadow-xs ring-2 ring-surface', dims)}
-      style={{ backgroundColor: color ?? 'var(--primary)' }}
+      style={{
+        backgroundColor: color ?? 'var(--primary)',
+        backgroundImage: 'linear-gradient(145deg, rgb(255 255 255 / 0.28), rgb(0 0 0 / 0.12))',
+      }}
       aria-hidden="true"
     >
       {initials(name)}
@@ -243,7 +246,13 @@ export const Th = ({ className, ...props }: HTMLAttributes<HTMLTableCellElement>
   />
 );
 export const Td = ({ className, ...props }: HTMLAttributes<HTMLTableCellElement>) => (
-  <td className={cn('border-b border-border px-4 py-3.5 align-middle first:pl-5 last:pr-5', className)} {...props} />
+  <td
+    className={cn(
+      'border-b border-border px-4 py-3.5 align-middle transition-colors first:pl-5 last:pr-5 [tr:hover>&]:bg-primary/[0.07]',
+      className,
+    )}
+    {...props}
+  />
 );
 
 /* ── Page header & description list ───────────────────────────────────── */
@@ -285,7 +294,7 @@ export function PageHeader({
           {leading}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-fg">{title}</h1>
+              <h1 className="title-fx text-[1.875rem] leading-tight font-bold tracking-tight">{title}</h1>
               {badges}
             </div>
             {description && <div className="mt-1 text-sm text-muted">{description}</div>}
@@ -308,7 +317,7 @@ export function FilterBar({ children, standalone, className }: { children: React
     <div
       className={cn(
         'flex flex-wrap items-center gap-3 px-5 py-3.5',
-        standalone ? 'mb-4 rounded-2xl border border-border/80 bg-surface shadow-sm' : 'border-b border-border',
+        standalone ? 'card-fx mb-4 rounded-2xl border border-border/80 bg-surface shadow-sm' : 'border-b border-border',
         className,
       )}
     >

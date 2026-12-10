@@ -125,7 +125,7 @@ function Shell({ children }: { children: ReactNode }) {
         className={cn(
           // Deep-navy rail, the same colour as the sign-in screen. A faint glow at the top gives it depth.
           'no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-nav-border bg-nav text-nav-fg transition-transform lg:translate-x-0',
-          'bg-[radial-gradient(320px_260px_at_0%_0%,rgb(83_113_240/0.16),transparent_70%)]',
+          'bg-[radial-gradient(360px_300px_at_0%_0%,rgb(99_102_241/0.34),transparent_70%),radial-gradient(320px_320px_at_100%_100%,rgb(139_92_246/0.22),transparent_70%)]',
           mobileOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full',
         )}
         // Close the mobile drawer whenever a link inside it is followed.
@@ -135,7 +135,7 @@ function Shell({ children }: { children: ReactNode }) {
       >
         <div className="flex h-16 items-center justify-between px-5">
           <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="PhysioCare home">
-            <span className="grid size-8.5 place-items-center rounded-[0.625rem] bg-linear-to-br from-[#6d89ff] to-[#3454d1] text-white shadow-[0_4px_14px_-4px_rgb(83_113_240/0.6)]">
+            <span className="grid size-8.5 place-items-center rounded-[0.625rem] bg-linear-to-br from-[#6d89ff] to-[#7c3aed] text-white shadow-[0_6px_22px_-4px_rgb(139_92_246/0.85)]">
               <Activity className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
             </span>
             <span className="text-[0.9375rem] font-semibold tracking-tight text-white">PhysioCare</span>
@@ -180,7 +180,10 @@ function Shell({ children }: { children: ReactNode }) {
       <main id="main" className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* Remount pages when the clinic's currency loads or changes, so every amount re-formats. */}
         <Suspense key={currency} fallback={<PageSkeleton />}>
-          {children}
+          {/* Keyed by route so each page eases in. */}
+          <div key={pathname} className="animate-rise">
+            {children}
+          </div>
         </Suspense>
       </main>
 
@@ -278,11 +281,11 @@ function SidebarNav({ pathname }: { pathname: string }) {
                       className={cn(
                         'relative flex items-center gap-3 rounded-[0.625rem] px-3 py-2 text-sm font-semibold transition-colors',
                         active
-                          ? 'bg-nav-active text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-nav-accent'
+                          ? 'bg-linear-to-r from-[#4f6df0]/40 to-[#8b5cf6]/15 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_8px_22px_-10px_rgb(124_92_246/0.9)] before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-nav-accent before:shadow-[0_0_12px_2px_rgb(125_149_255/0.8)]'
                           : 'text-nav-fg/85 hover:bg-nav-hover hover:text-white',
                       )}
                     >
-                      <item.icon className={cn('size-4', active ? 'text-nav-accent' : 'text-nav-muted')} aria-hidden="true" />
+                      <item.icon className={cn('size-4', active ? 'text-white' : 'text-nav-muted')} aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                       {!!count && (
                         <span
